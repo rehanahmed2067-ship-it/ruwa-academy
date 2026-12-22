@@ -3,593 +3,546 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رِواء التعليمية — بوابة الدخول</title>
+  <title>رِواء التعليمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --red: #991b1b;
-      --red-dark: #7f1d1d;
+      --red: #b91c1c;
+      --red-deep: #7f1d1d;
       --red-soft: #fef2f2;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
+      --red-border: #fecaca;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
       --bg: #ffffff;
       --ok: #15803d;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Tahoma, Arial, sans-serif;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
     }
 
-    /* شاشة البوابة البيضاء الأولى */
+    /* شاشة اللوجو الافتتاحية */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    .splash-logo {
+      width: 112px;
+      height: 112px;
+      animation: logoPop 0.9s cubic-bezier(.22,1,.36,1) both;
+    }
+    .splash-title {
+      margin-top: 14px;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--red-deep);
+      animation: fadeUp 0.9s ease 0.15s both;
+    }
+    .splash-sub {
+      font-size: 13px;
+      color: var(--muted);
+      animation: fadeUp 0.9s ease 0.25s both;
+    }
+    @keyframes logoPop {
+      from { transform: scale(0.72); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* البوابة البيضاء */
     .gate {
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
-      padding: 28px 20px;
-      background: var(--bg);
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, #fff5f5 0%, #ffffff 55%);
     }
-    .gate-box {
+    .gate-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.06);
     }
-    .brand {
+    .brand-head {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 20px;
+      cursor: pointer;
       user-select: none;
     }
-    .brand-mark {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      background: var(--red);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 24px;
-      color: var(--ink);
-      letter-spacing: -0.3px;
-    }
-    .brand p {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .brand-head svg { width: 64px; height: 64px; }
+    .brand-head h1 { margin: 8px 0 2px; font-size: 22px; font-weight: 800; color: var(--red-deep); }
+    .brand-head p { margin: 0; font-size: 13px; color: var(--muted); }
 
-    .role-grid {
+    .role-pick {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .role-card {
+    .role-btn {
       border: 1.5px solid var(--line);
-      border-radius: 14px;
-      padding: 16px 12px;
-      text-align: center;
+      border-radius: 16px;
+      padding: 14px 10px;
       background: #fff;
+      font-family: inherit;
       cursor: pointer;
-      transition: 0.15s;
+      text-align: center;
+      transition: 0.2s;
     }
-    .role-card.active {
+    .role-btn.active {
       border-color: var(--red);
       background: var(--red-soft);
+      box-shadow: 0 0 0 3px rgba(185,28,28,0.08);
     }
-    .role-card strong {
-      display: block;
-      font-size: 15px;
-      color: var(--ink);
-    }
-    .role-card span {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .role-btn strong { display: block; font-size: 15px; color: var(--ink); }
+    .role-btn span { font-size: 11.5px; color: var(--muted); }
 
-    .auth-panel {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
-      background: #fff;
-    }
-    .auth-switch {
-      display: flex;
-      gap: 8px;
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
       margin-bottom: 16px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
     }
-    .auth-switch button {
-      flex: 1;
+    .mode-tabs button {
       border: none;
-      background: none;
-      padding: 8px;
+      background: transparent;
+      padding: 9px;
+      border-radius: 9px;
       font-family: inherit;
+      font-weight: 700;
       font-size: 13px;
-      font-weight: bold;
       color: var(--muted);
       cursor: pointer;
-      border-radius: 8px;
     }
-    .auth-switch button.active {
-      background: var(--red-soft);
+    .mode-tabs button.active {
+      background: #fff;
       color: var(--red);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
-    label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: bold;
-      color: var(--ink);
-      margin: 10px 0 5px;
-    }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
       font-family: inherit;
       font-size: 14px;
       background: #fff;
     }
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--red);
     }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
     .btn {
       width: 100%;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px 14px;
       font-family: inherit;
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       margin-top: 14px;
     }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-red:hover { background: var(--red-dark); }
-    .btn-ghost {
-      background: #fff;
-      color: var(--red);
-      border: 1px solid var(--red);
-      margin-top: 8px;
-    }
-    .btn-wa {
-      background: #16a34a;
-      color: #fff;
-      text-decoration: none;
-      display: block;
-      text-align: center;
-    }
+    .btn-red { background: linear-gradient(135deg, var(--red), var(--red-deep)); color: #fff; }
+    .btn-outline { background: #fff; color: var(--red); border: 1.5px solid var(--red); margin-top: 8px; }
+    .btn-wa { background: #16a34a; color: #fff; text-decoration: none; display: block; text-align: center; }
 
-    .gate-footer {
-      margin-top: 18px;
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .msg.err { display: block; background: var(--red-soft); color: var(--red-deep); border: 1px solid var(--red-border); }
+    .msg.ok { display: block; background: #dcfce7; color: var(--ok); }
+
+    .gate-links {
+      margin-top: 16px;
       display: flex;
       justify-content: space-between;
       font-size: 12.5px;
-      color: var(--muted);
     }
-    .link-btn {
+    .gate-links a, .gate-links button {
+      color: var(--red);
       background: none;
       border: none;
-      color: var(--red);
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
-      padding: 0;
+      text-decoration: none;
     }
 
-    /* المساحة الداخلية بعد الدخول */
-    .workspace { display: none; min-height: 100vh; background: #fafafa; }
+    /* مساحة العمل بعد الدخول */
+    #app { display: none; min-height: 100vh; background: #f8fafc; }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: #fff;
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+      background: #fff; border-bottom: 1px solid var(--line);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
-    .topbar-title { font-weight: bold; color: var(--red); font-size: 16px; }
-    .topbar-sub { font-size: 12px; color: var(--muted); }
-    .logout-btn {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
-    .nav-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 14px;
-    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .pills { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
     .pill {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 13px;
-      white-space: nowrap;
-      cursor: pointer;
+      border: 1px solid var(--line); background: #fff; padding: 9px 14px;
+      border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
     }
-    .pill.active {
-      background: var(--red);
-      color: #fff;
-      border-color: var(--red);
-    }
+    .pill.active { background: var(--red); color: #fff; border-color: var(--red); }
     .card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; margin-bottom: 12px;
     }
     .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: bold;
-      background: var(--red-soft);
-      color: var(--red);
-      margin-bottom: 8px;
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: var(--red-soft); color: var(--red);
     }
     .badge.ok { background: #dcfce7; color: var(--ok); }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .row-actions .btn { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
-    .pay-info {
-      background: var(--red-soft);
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.9;
+    .pay-box {
+      background: var(--red-soft); border: 1px solid var(--red-border);
+      border-radius: 14px; padding: 14px; font-size: 13px; line-height: 2;
     }
     .hidden { display: none; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 30;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 360px;
-    }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; }
   </style>
 </head>
 <body>
 
-  <!-- 1. البوابة البيضاء الأولى -->
+  <!-- اللوجو الافتتاحي -->
+  <div id="splash">
+    <svg class="splash-logo" viewBox="0 0 120 120" fill="none">
+      <rect x="8" y="8" width="104" height="104" rx="28" fill="url(#ruwaGrad)"/>
+      <path d="M32 78V44c0-5 4-9 9-9h24c10 0 17 6 17 15 0 7-4 12-11 14l14 14H75L63 66H46v12H32zm14-24h18c4 0 7-2 7-6s-3-6-7-6H46v12z" fill="#fff"/>
+      <circle cx="88" cy="33" r="6" fill="#fecaca"/>
+      <defs>
+        <linearGradient id="ruwaGrad" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#dc2626"/>
+          <stop offset="1" stop-color="#7f1d1d"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="splash-title">رِواء التعليمية</div>
+    <div class="splash-sub">منصة التعليم والقرآن الكريم</div>
+  </div>
+
+  <!-- البوابة البيضاء -->
   <section id="gate" class="gate">
-    <div class="gate-box">
-      <div class="brand">
-        <div class="brand-mark" id="secretAdminTrigger" title="رِواء">ر</div>
+    <div class="gate-card">
+      <div class="brand-head" id="adminSecret" title="رِواء">
+        <svg viewBox="0 0 120 120" fill="none">
+          <rect x="8" y="8" width="104" height="104" rx="28" fill="url(#ruwaGrad2)"/>
+          <path d="M32 78V44c0-5 4-9 9-9h24c10 0 17 6 17 15 0 7-4 12-11 14l14 14H75L63 66H46v12H32zm14-24h18c4 0 7-2 7-6s-3-6-7-6H46v12z" fill="#fff"/>
+          <circle cx="88" cy="33" r="6" fill="#fecaca"/>
+          <defs>
+            <linearGradient id="ruwaGrad2" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#dc2626"/>
+              <stop offset="1" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+        </svg>
         <h1>رِواء التعليمية</h1>
-        <p>اختر نوع الحساب للمتابعة</p>
+        <p>هل أنت طالب أم معلم؟ اختر حسابك للبدء</p>
       </div>
 
-      <div class="role-grid">
-        <div class="role-card active" data-role="student" onclick="selectRole('student')">
+      <div class="role-pick">
+        <button type="button" class="role-btn active" data-role="student" onclick="pickRole('student')">
           <strong>طالب</strong>
           <span>دخول أو إنشاء حساب</span>
-        </div>
-        <div class="role-card" data-role="teacher" onclick="selectRole('teacher')">
+        </button>
+        <button type="button" class="role-btn" data-role="teacher" onclick="pickRole('teacher')">
           <strong>معلم</strong>
-          <span>صفحة المادة والامتحانات</span>
-        </div>
+          <span>مادة وامتحانات</span>
+        </button>
       </div>
 
-      <div class="auth-panel">
-        <div class="auth-switch">
-          <button id="tabLogin" class="active" onclick="setMode('login')">تسجيل الدخول</button>
-          <button id="tabSignup" onclick="setMode('signup')">إنشاء حساب جديد</button>
-        </div>
-
-        <!-- نموذج الدخول -->
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <label id="loginIdLabel">رقم هاتف الطالب</label>
-          <input id="loginPhone" type="tel" required placeholder="010xxxxxxxx" />
-          <label>كلمة السر</label>
-          <input id="loginPass" type="password" required placeholder="••••••••" />
-          <button class="btn btn-red" type="submit">دخول</button>
-        </form>
-
-        <!-- نموذج إنشاء حساب جديد -->
-        <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
-          <label>الاسم الكامل</label>
-          <input type="text" required placeholder="الاسم الثلاثي / الكامل" />
-
-          <label id="phoneLabel">رقم هاتف الطالب (إجباري)</label>
-          <input type="tel" required placeholder="010xxxxxxxx" />
-
-          <div id="studentExtra">
-            <label>رقم هاتف ولي الأمر (إجباري)</label>
-            <input type="tel" placeholder="010xxxxxxxx" />
-
-            <label>النوع</label>
-            <select>
-              <option>ولد</option>
-              <option>بنت</option>
-            </select>
-
-            <label>نوع التعليم</label>
-            <select>
-              <option>عام</option>
-              <option>أزهر</option>
-            </select>
-
-            <label>الصف الدراسي</label>
-            <select>
-              <option>الأول الابتدائي</option>
-              <option>الثاني الابتدائي</option>
-              <option>الثالث الابتدائي</option>
-              <option>الرابع الابتدائي</option>
-              <option>الخامس الابتدائي</option>
-              <option>السادس الابتدائي</option>
-              <option>الأول الإعدادي</option>
-              <option>الثاني الإعدادي</option>
-              <option>الثالث الإعدادي</option>
-              <option>الأول الثانوي</option>
-              <option>الثاني الثانوي</option>
-              <option>الثالث الثانوي</option>
-            </select>
-
-            <label>البريد الإلكتروني (اختياري)</label>
-            <input type="email" placeholder="name@example.com" />
-          </div>
-
-          <div id="teacherExtra" class="hidden">
-            <label>المادة الدراسية</label>
-            <input type="text" placeholder="مثال: اللغة العربية / الفقه" />
-            <label>الصفوف / المسار</label>
-            <input type="text" placeholder="مثال: الثانوي - عام وأزهر" />
-          </div>
-
-          <label>كلمة السر</label>
-          <input id="pass1" type="password" required minlength="6" />
-          <label>تأكيد كلمة السر</label>
-          <input id="pass2" type="password" required minlength="6" />
-
-          <button class="btn btn-red" type="submit">إرسال الطلب</button>
-        </form>
+      <div class="mode-tabs">
+        <button type="button" id="mLogin" class="active" onclick="pickMode('login')">تسجيل الدخول</button>
+        <button type="button" id="mSignup" onclick="pickMode('signup')">إنشاء حساب جديد</button>
       </div>
 
-      <div class="gate-footer">
-        <button class="link-btn" onclick="openSupport()">المساعدة والشات بوت</button>
-        <a class="link-btn" style="text-decoration:none;" href="https://wa.me/201044163738" target="_blank">واتساب: 01044163738</a>
+      <!-- تسجيل الدخول -->
+      <form id="formLogin" onsubmit="doLogin(event)">
+        <label id="lblLoginPhone">رقم هاتف الطالب</label>
+        <input id="inLoginPhone" type="tel" required placeholder="010xxxxxxxx" />
+        <label>كلمة السر</label>
+        <input id="inLoginPass" type="password" required placeholder="••••••••" />
+        <button class="btn btn-red" type="submit">دخول إلى المنصة</button>
+      </form>
+
+      <!-- إنشاء حساب جديد -->
+      <form id="formSignup" class="hidden" onsubmit="doSignup(event)">
+        <label>الاسم الكامل</label>
+        <input id="sName" type="text" required placeholder="الاسم الكامل" />
+
+        <label id="lblPhone">رقم هاتف الطالب (إجباري)</label>
+        <input id="sPhone" type="tel" required placeholder="010xxxxxxxx" />
+
+        <div id="studentFields">
+          <label>رقم هاتف ولي الأمر (إجباري)</label>
+          <input id="sParent" type="tel" placeholder="010xxxxxxxx" />
+
+          <div class="grid-2">
+            <div>
+              <label>النوع</label>
+              <select id="sGender">
+                <option value="male">ولد</option>
+                <option value="female">بنت</option>
+              </select>
+            </div>
+            <div>
+              <label>نوع التعليم</label>
+              <select id="sTrack">
+                <option value="general">عام</option>
+                <option value="azhar">أزهر</option>
+              </select>
+            </div>
+          </div>
+
+          <label>الصف الدراسي</label>
+          <select id="sGrade">
+            <option>الأول الابتدائي</option>
+            <option>الثاني الابتدائي</option>
+            <option>الثالث الابتدائي</option>
+            <option>الرابع الابتدائي</option>
+            <option>الخامس الابتدائي</option>
+            <option>السادس الابتدائي</option>
+            <option>الأول الإعدادي</option>
+            <option>الثاني الإعدادي</option>
+            <option>الثالث الإعدادي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي</option>
+            <option>الثالث الثانوي</option>
+          </select>
+
+          <label>البريد الإلكتروني (اختياري)</label>
+          <input id="sEmail" type="email" placeholder="example@mail.com" />
+        </div>
+
+        <div id="teacherFields" class="hidden">
+          <label>المادة الدراسية</label>
+          <input id="tSubject" type="text" placeholder="مثال: اللغة العربية / الفقه" />
+          <label>الصفوف / المسار</label>
+          <input id="tTrack" type="text" placeholder="مثال: الثانوي - عام وأزهر" />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>كلمة السر</label>
+            <input id="sPass1" type="password" required minlength="6" />
+          </div>
+          <div>
+            <label>تأكيد كلمة السر</label>
+            <input id="sPass2" type="password" required minlength="6" />
+          </div>
+        </div>
+
+        <button class="btn btn-red" type="submit">إنشاء الحساب</button>
+      </form>
+
+      <div id="gateMsg" class="msg"></div>
+
+      <div class="gate-links">
+        <button type="button" onclick="openBot()">الشات بوت والمساعدة</button>
+        <a href="https://wa.me/201044163738" target="_blank">واتساب: 01044163738</a>
       </div>
     </div>
   </section>
 
-  <!-- 2. المساحة الخاصة بعد الدخول -->
-  <section id="workspace" class="workspace">
+  <!-- مساحة العمل -->
+  <section id="app">
     <div class="topbar">
       <div>
-        <div id="wsTitle" class="topbar-title">رِواء التعليمية</div>
-        <div id="wsSub" class="topbar-sub"></div>
+        <strong style="color:var(--red-deep)">رِواء التعليمية</strong>
+        <div id="userMeta" style="font-size:12px;color:var(--muted)"></div>
       </div>
-      <button class="logout-btn" onclick="logout()">خروج</button>
+      <button class="pill" onclick="signOut()">خروج</button>
     </div>
-
     <div class="wrap">
-      <div id="wsNav" class="nav-pills"></div>
-      <div id="wsBody"></div>
+      <div id="appPills" class="pills"></div>
+      <div id="appContent"></div>
     </div>
   </section>
 
-  <!-- نافذة دخول الأدمن السرية (5 ضغطات على الشعار) -->
-  <div id="adminModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 style="margin:0 0 8px; color:var(--red);">دخول الإدارة</h3>
-      <p style="margin:0 0 12px; font-size:12.5px; color:var(--muted);">مسار خاص بصاحب المنصة</p>
-      <label>رمز الدخول</label>
-      <input id="adminCode" type="password" placeholder="أدخل الرمز" />
-      <button class="btn btn-red" onclick="loginAdmin()">دخول لوحة التحكم</button>
-      <button class="btn btn-ghost" onclick="closeAdminModal()">إلغاء</button>
+  <!-- دخول الأدمن السري -->
+  <div id="adminModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;color:var(--red-deep)">دخول الإدارة السري</h3>
+      <input id="adminPin" type="password" placeholder="رمز الأدمن (التجريبي: ruwa2026)" />
+      <button class="btn btn-red" onclick="enterAdmin()">دخول</button>
+      <button class="btn btn-outline" onclick="closeAdmin()">إلغاء</button>
     </div>
   </div>
 
+  <!-- ربط Supabase الاختياري: ضع الرابط والمفتاح هنا لتفعيل قاعدة البيانات الحية -->
   <script>
-    let currentRole = 'student';
-    let authMode = 'login';
-    let secretTaps = 0;
+    const SUPABASE_URL = ""; // مثال: https://xxxx.supabase.co
+    const SUPABASE_ANON_KEY = ""; // المفتاح العام من Supabase
 
-    // دخول أدمن سري بـ 5 ضغطات سريعة على شعار "ر"
-    document.getElementById('secretAdminTrigger').addEventListener('click', () => {
-      secretTaps++;
-      if (secretTaps >= 5) {
-        secretTaps = 0;
-        document.getElementById('adminModal').classList.add('open');
-      }
+    // إخفاء شاشة اللوجو بعد 1.6 ثانية
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 1600);
+
+    let role = 'student';
+    let taps = 0;
+    let activeUser = null;
+
+    const db = {
+      get(k) { return JSON.parse(localStorage.getItem('ruwa_' + k) || '[]'); },
+      set(k, v) { localStorage.setItem('ruwa_' + k, JSON.stringify(v)); }
+    };
+
+    document.getElementById('adminSecret').addEventListener('click', () => {
+      if (++taps >= 5) { taps = 0; document.getElementById('adminModal').classList.add('open'); }
     });
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.remove('open');
-      document.getElementById('adminCode').value = '';
+    function closeAdmin() { document.getElementById('adminModal').classList.remove('open'); }
+    function enterAdmin() {
+      if (document.getElementById('adminPin').value === 'ruwa2026') {
+        closeAdmin();
+        activeUser = { role: 'admin', name: 'مدير المنصة' };
+        renderApp();
+      } else alert('رمز غير صحيح');
     }
-    function loginAdmin() {
-      if (document.getElementById('adminCode').value === 'ruwa-admin') {
-        closeAdminModal();
-        openWorkspace('admin', 'غرفة تحكم الأدمن');
+
+    function pickRole(r) {
+      role = r;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === r));
+      document.getElementById('lblLoginPhone').textContent = r === 'student' ? 'رقم هاتف الطالب' : 'رقم هاتف المعلم';
+      document.getElementById('lblPhone').textContent = r === 'student' ? 'رقم هاتف الطالب (إجباري)' : 'رقم هاتف المعلم (إجباري)';
+      document.getElementById('studentFields').classList.toggle('hidden', r !== 'student');
+      document.getElementById('teacherFields').classList.toggle('hidden', r !== 'teacher');
+    }
+
+    function pickMode(m) {
+      document.getElementById('mLogin').classList.toggle('active', m === 'login');
+      document.getElementById('mSignup').classList.toggle('active', m === 'signup');
+      document.getElementById('formLogin').classList.toggle('hidden', m !== 'login');
+      document.getElementById('formSignup').classList.toggle('hidden', m !== 'signup');
+      showMsg('', '');
+    }
+
+    function showMsg(type, text) {
+      const el = document.getElementById('gateMsg');
+      el.className = 'msg ' + type;
+      el.textContent = text;
+    }
+
+    function doSignup(e) {
+      e.preventDefault();
+      const p1 = sPass1.value, p2 = sPass2.value;
+      if (p1 !== p2) return showMsg('err', 'كلمتا السر غير متطابقتين.');
+      const phone = sPhone.value.trim();
+      const users = db.get('users');
+      if (users.some(u => u.phone === phone)) return showMsg('err', 'رقم الهاتف مسجل بالفعل.');
+
+      const record = {
+        id: Date.now(),
+        role,
+        name: sName.value.trim(),
+        phone,
+        password: p1,
+        parentPhone: role === 'student' ? sParent.value.trim() : '',
+        gender: role === 'student' ? sGender.value : '',
+        track: role === 'student' ? sTrack.value : tTrack.value.trim(),
+        grade: role === 'student' ? sGrade.value : '',
+        email: role === 'student' ? sEmail.value.trim() : '',
+        subject: role === 'teacher' ? tSubject.value.trim() : '',
+        status: role === 'teacher' ? 'pending' : 'active'
+      };
+      users.push(record);
+      db.set('users', users);
+
+      if (role === 'teacher') {
+        showMsg('ok', 'تم تسجيل حساب المعلم وحالته الآن: قيد المراجعة والموافقة من الأدمن.');
+        pickMode('login');
       } else {
-        alert('رمز غير صحيح');
+        activeUser = record;
+        renderApp();
       }
     }
 
-    function selectRole(role) {
-      currentRole = role;
-      document.querySelectorAll('.role-card').forEach(c => c.classList.toggle('active', c.dataset.role === role));
-      document.getElementById('loginIdLabel').textContent = role === 'student' ? 'رقم هاتف الطالب' : 'رقم الهاتف أو البريد';
-      document.getElementById('phoneLabel').textContent = role === 'student' ? 'رقم هاتف الطالب (إجباري)' : 'رقم هاتف المعلم (إجباري)';
-      document.getElementById('studentExtra').classList.toggle('hidden', role !== 'student');
-      document.getElementById('teacherExtra').classList.toggle('hidden', role !== 'teacher');
-    }
-
-    function setMode(mode) {
-      authMode = mode;
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
-    }
-
-    function handleLogin(e) {
+    function doLogin(e) {
       e.preventDefault();
-      openWorkspace(currentRole, currentRole === 'student' ? 'حساب الطالب' : 'حساب المعلم');
+      const phone = inLoginPhone.value.trim();
+      const pass = inLoginPass.value;
+      const users = db.get('users');
+      const found = users.find(u => u.phone === phone && u.password === pass && u.role === role);
+      if (!found) return showMsg('err', 'بيانات الدخول غير صحيحة أو الحساب غير مسجل.');
+      if (found.status === 'pending') return showMsg('err', 'حساب المعلم قيد المراجعة من الأدمن.');
+      if (found.status === 'suspended') return showMsg('err', 'الحساب موقوف مؤقتاً.');
+      activeUser = found;
+      renderApp();
     }
 
-    function handleSignup(e) {
-      e.preventDefault();
-      const p1 = document.getElementById('pass1').value;
-      const p2 = document.getElementById('pass2').value;
-      if (p1 !== p2) return alert('كلمتا السر غير متطابقتين');
-      if (currentRole === 'teacher') {
-        alert('تم إرسال طلبك بحالة: قيد المراجعة والموافقة من الأدمن.');
-        setMode('login');
-      } else {
-        openWorkspace('student', 'حساب طالب جديد');
-      }
-    }
-
-    function logout() {
-      document.getElementById('workspace').style.display = 'none';
+    function signOut() {
+      activeUser = null;
+      document.getElementById('app').style.display = 'none';
       document.getElementById('gate').style.display = 'flex';
     }
 
-    function openSupport() {
-      openWorkspace('support', 'الدعم الفني والشات بوت');
+    function openBot() {
+      activeUser = { role: 'bot', name: 'المساعد الذكي' };
+      renderApp();
     }
 
-    const views = {
-      student: {
-        tabs: [
-          ['courses', 'الكورسات'],
-          ['quran', 'القرآن الكريم'],
-          ['exams', 'الامتحانات'],
-          ['pay', 'الدفع والتفعيل']
-        ],
-        render(tab) {
-          if (tab === 'courses') return `
-            <div class="card">
-              <span class="badge ok">مجاني للمعاينة</span>
-              <h3 style="margin:0 0 4px;">الدرس الأول: مقدمة وتأسيس</h3>
-              <p style="margin:0; color:var(--muted); font-size:13px;">مفتوح للجميع • 25 دقيقة</p>
-              <div class="row-actions"><button class="btn btn-red" onclick="alert('تشغيل الدرس الأول')">مشاهدة</button></div>
-            </div>
-            <div class="card">
-              <span class="badge">فيديو فردي</span>
-              <h3 style="margin:0 0 4px;">الدرس الثاني: تطبيقات عملية</h3>
-              <p style="margin:0; color:var(--muted); font-size:13px;">سعر الفيديو: <strong>50 ج.م</strong> • أو الكورس كاملاً: <strong>250 ج.م</strong></p>
-              <div class="row-actions">
-                <button class="btn btn-red" onclick="renderStudentTab('pay')">فتح هذا الفيديو</button>
-                <button class="btn btn-ghost" onclick="renderStudentTab('pay')">اشتراك الكورس كاملاً</button>
-              </div>
-            </div>`;
-          if (tab === 'quran') return `
-            <div class="card">
-              <span class="badge ok">متاح الآن</span>
-              <h3 style="margin:0 0 4px;">الشيخ أحمد — تحفيظ ومراجعة</h3>
-              <p style="margin:0; color:var(--muted); font-size:13px;">حلقة واحدة • اشتراك شهري • اشتراك ترم كامل</p>
-              <div class="row-actions"><button class="btn btn-red" onclick="renderStudentTab('pay')">رن الآن / حجز</button></div>
-            </div>`;
-          if (tab === 'exams') return `
-            <div class="card">
-              <span class="badge">امتحان مرتبط بالدرس</span>
-              <h3 style="margin:0 0 4px;">اختبار الدرس الأول (اختر الإجابة الصحيحة)</h3>
-              <p style="margin:0; color:var(--muted); font-size:13px;">تصحيح فوري + شرح تفصيلي بعد التسليم</p>
-              <div class="row-actions"><button class="btn btn-red" onclick="alert('سيتم ربطه بجدول exams في Supabase')">ابدأ الامتحان</button></div>
-            </div>`;
-          return paymentCard();
-        }
-      },
-      teacher: {
-        tabs: [['lessons', 'الدروس'], ['exams', 'بناء امتحان'], ['grades', 'الدرجات']],
-        render(tab) {
-          if (tab === 'exams') return `
-            <div class="card">
-              <span class="badge">منشئ الامتحانات</span>
-              <label>عنوان الامتحان</label><input placeholder="مثال: امتحان الدرس الأول" />
-              <label>السؤال (اختر الإجابة الصحيحة)</label><input placeholder="نص السؤال" />
-              <label>الشرح التفصيلي (يظهر بعد التسليم فقط)</label><textarea rows="3" placeholder="اكتب شرح الحل"></textarea>
-              <button class="btn btn-red" onclick="alert('جاهز للحفظ في Supabase')">نشر الامتحان</button>
-            </div>`;
-          return `<div class="card"><span class="badge">صفحة المعلم</span><p style="margin:0; color:var(--muted); font-size:13px;">إدارة محتوى المادة والطلاب حسب الصف والمسار (عام / أزهر).</p></div>`;
-        }
-      },
-      admin: {
-        tabs: [['queue', 'طلبات التفعيل'], ['pricing', 'الأسعار والفيديوهات'], ['users', 'الطلاب والمعلمون']],
-        render(tab) {
-          if (tab === 'queue') return `
-            <div class="card">
-              <span class="badge">قيد المراجعة</span>
-              <h3 style="margin:0 0 4px;">طلب تفعيل — الدرس الثالث</h3>
-              <p style="margin:0; color:var(--muted); font-size:13px;">المبلغ: 50 ج.م • إرفاق إيصال إنستا باي</p>
-              <div class="row-actions">
-                <button class="btn btn-red" onclick="alert('تم تفعيل الدرس الثالث للطالب فقط')">تفعيل</button>
-                <button class="btn btn-ghost" onclick="alert('تم رفض الطلب')">رفض</button>
-              </div>
-            </div>`;
-          if (tab === 'pricing') return `
-            <div class="card">
-              <span class="badge">تسعير مرن</span>
-              <label>سعر الفيديو الفردي (ج.م)</label><input type="number" value="50" />
-              <label>سعر الكورس كاملاً (ج.م)</label><input type="number" value="250" />
-              <button class="btn btn-red" onclick="alert('سيُحفظ في قاعدة البيانات')">حفظ الأسعار</button>
-            </div>`;
-          return `<div class="card"><span class="badge">إدارة الحسابات</span><p style="margin:0; color:var(--muted); font-size:13px;">تفعيل/إيقاف الطلاب، قبول المعلمين، وتعديل حالة مشايخ القرآن.</p></div>`;
-        }
-      },
-      support: {
-        tabs: [['chat', 'الشات بوت']],
-        render() {
-          return `
-            <div class="card">
-              <span class="badge">أسئلة شائعة</span>
-              <p style="margin:0 0 8px; font-size:13.5px;"><strong>كيف أفعّل فيديو واحد؟</strong> اختر الفيديو، حوّل المبلغ، وأرسل صورة التحويل على إنستا باي 01009585672.</p>
-              <a class="btn btn-wa" href="https://wa.me/201044163738" target="_blank">تحدث مع الدعم (01044163738)</a>
-            </div>`;
-        }
-      }
-    };
-
-    let activeRole = 'student';
-    function openWorkspace(role, label) {
-      activeRole = role;
+    function renderApp() {
       document.getElementById('gate').style.display = 'none';
-      document.getElementById('workspace').style.display = 'block';
-      document.getElementById('wsSub').textContent = label;
-      const cfg = views[role];
-      const nav = document.getElementById('wsNav');
-      nav.innerHTML = cfg.tabs.map(([id, title], i) =>
-        `<button cla
+      document.getElementById('app').style.display = 'block';
+      const meta = activeUser.role === 'student'
+        ? `${activeUser.name} • ${activeUser.grade} • ${activeUser.gender === 'female' ? 'بنت' : 'ولد'} • ${activeUser.track === 'azhar' ? 'أزهر' : 'عام'}`
+        : activeUser.name;
+      document.getElementById('userMeta').textContent = meta;
+
+      const tabs = activeUser.role === 'student'
+        ? [['lessons','الكورسات'],['quran','القرآن الكريم'],['exams','الامتحانات'],['pay','الدفع والتفعيل']]
+        : activeUser.role === 'teacher'
+        ? [['t_exams','إنشاء امتحان'],['t_students','طلابي']]
+        : activeUser.role === 'admin'
+        ? [['a_reqs','طلبات التفعيل'],['a_users','الحسابات'],['a_prices','الأسعار']]
+        : [['bot','الشات بوت']];
+
+      const pills = document.getElementById('appPills');
+      pills.innerHTML = tabs.map(([id,lbl],i) => `<button class="pill ${i===0?'active':''}" onclick="drawTab('${id}',this)">${lbl}</button>`).join('');
+      drawTab(tabs[0][0], pills.firstChild);
+    }
+
+    function drawTab(id, el) {
+      document.querySelectorAll('#appPills .pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const box = document.getElementById('appContent');
+      const reqs = db.get('requests');
+
+      if (id === 'lessons') {
+        box.innerHTML = `
+          <div class="card"><span class="badge ok">مجاني</span><h3>الدرس الأول: تأسيس</h3><p style="color:var(--muted)">مفتوح للمعاينة</p></div>
+          <div class="card"><span class="badge">سعر فردي: 50 ج.م</span><h3>الدرس الثالث</h3><p style="color:var(--muted)">أو الكورس كاملاً: 250 ج.م</p>
+            <button class="btn btn-red" style="width:auto" onclick="addReq('الدرس الثال
