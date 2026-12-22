@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>رِواء التعليمية</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --red: #b91c1c;
@@ -21,7 +19,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      font-family: Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
@@ -31,39 +29,33 @@
     #splash {
       position: fixed;
       inset: 0;
-      z-index: 99;
+      z-index: 9999;
       background: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.35s ease;
     }
-    #splash.hide { opacity: 0; visibility: hidden; }
     .splash-logo {
       width: 112px;
       height: 112px;
-      animation: logoPop 0.9s cubic-bezier(.22,1,.36,1) both;
+      animation: logoPop 0.7s ease both;
     }
     .splash-title {
       margin-top: 14px;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
       color: var(--red-deep);
-      animation: fadeUp 0.9s ease 0.15s both;
     }
     .splash-sub {
       font-size: 13px;
       color: var(--muted);
-      animation: fadeUp 0.9s ease 0.25s both;
+      margin-top: 4px;
     }
     @keyframes logoPop {
-      from { transform: scale(0.72); opacity: 0; }
+      from { transform: scale(0.78); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
-    }
-    @keyframes fadeUp {
-      from { transform: translateY(10px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
     }
 
     /* البوابة البيضاء */
@@ -108,12 +100,10 @@
       font-family: inherit;
       cursor: pointer;
       text-align: center;
-      transition: 0.2s;
     }
     .role-btn.active {
       border-color: var(--red);
       background: var(--red-soft);
-      box-shadow: 0 0 0 3px rgba(185,28,28,0.08);
     }
     .role-btn strong { display: block; font-size: 15px; color: var(--ink); }
     .role-btn span { font-size: 11.5px; color: var(--muted); }
@@ -140,7 +130,6 @@
     .mode-tabs button.active {
       background: #fff;
       color: var(--red);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
     label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; }
@@ -404,13 +393,23 @@
     </div>
   </div>
 
-  <!-- ربط Supabase الاختياري: ضع الرابط والمفتاح هنا لتفعيل قاعدة البيانات الحية -->
   <script>
-    const SUPABASE_URL = ""; // مثال: https://xxxx.supabase.co
-    const SUPABASE_ANON_KEY = ""; // المفتاح العام من Supabase
+    (function () {
+      const splash = document.getElementById('splash');
+      const gate = document.getElementById('gate');
+      if (gate) gate.style.display = 'flex';
 
-    // إخفاء شاشة اللوجو بعد 1.6 ثانية
-    setTimeout(() => document.getElementById('splash').classList.add('hide'), 1600);
+      function closeSplash() {
+        if (!splash) return;
+        splash.style.opacity = '0';
+        splash.style.pointerEvents = 'none';
+        setTimeout(() => { splash.style.display = 'none'; }, 350);
+      }
+
+      setTimeout(closeSplash, 1300);
+      window.addEventListener('load', () => setTimeout(closeSplash, 800));
+      if (splash) splash.addEventListener('click', closeSplash);
+    })();
 
     let role = 'student';
     let taps = 0;
@@ -545,4 +544,8 @@
         box.innerHTML = `
           <div class="card"><span class="badge ok">مجاني</span><h3>الدرس الأول: تأسيس</h3><p style="color:var(--muted)">مفتوح للمعاينة</p></div>
           <div class="card"><span class="badge">سعر فردي: 50 ج.م</span><h3>الدرس الثالث</h3><p style="color:var(--muted)">أو الكورس كاملاً: 250 ج.م</p>
-            <button class="btn btn-red" style="width:auto" onclick="addReq('الدرس الثال
+            <button class="btn btn-red" style="width:auto" onclick="addReq('الدرس الثالث (50 ج.م)')">طلب فتح هذا الفيديو</button>
+          </div>`;
+      } else if (id === 'quran') {
+        box.innerHTML = `<div class="card"><span class="badge ok">متاح الآن</span><h3>الشيخ أحمد</h3><p style="color:var(--muted)">حلقة واحدة • شهري • ترم كامل</p>
+          <button class="btn btn-red" style="width:auto" onclick="addReq('اشتراك قرآن كريم')">حجز وتفعيل<
