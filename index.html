@@ -1,53 +1,69 @@
-async function login(e) {
-  e.preventDefault();
-  showMsg("ok", "جاري تسجيل الدخول...");
+window.RUWA_CONFIG = {
+  SUPABASE_URL: "https://ksixzzgjggpzhwwqmqw.supabase.co",
+  SUPABASE_ANON_KEY: "",
+  CONTACTS: {
+    whatsapp: "01044163738",
+    phone: "01039861228",
+    cash: "01039861228",
+    instapay: "01009585672"
+  },
+  GRADES: [
+    "الأول الابتدائي", "الثاني الابتدائي", "الثالث الابتدائي",
+    "الرابع الابتدائي", "الخامس الابتدائي", "السادس الابتدائي",
+    "الأول الإعدادي", "الثاني الإعدادي", "الثالث الإعدادي",
+    "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"
+  ],
+  SECRET_SETTINGS_KEY: "ruwa-secret"
+};
 
-  const idv = lPhone.value.trim().toLowerCase();
-  const pass = lPass.value;
+(function () {
+  const SESSION_KEY = "ruwa_session_v1";
 
-  if (window.ruwaClient && idv.includes("@")) {
+  function getStore(key) {
     try {
-      const { data, error } = await window.ruwaClient.auth.signInWithPassword({
-        email: idv,
-        password: pass
-      });
-      if (error) return showMsg("err", "فشل الدخول: " + error.message);
-
-      let prof = null;
-      try {
-        const res = await window.ruwaClient
-          .from("profiles")
-          .select("*")
-          .eq("id", data.user.id)
-          .maybeSingle();
-        prof = res.data || null;
-      } catch (_) {}
-
-      const uRole = prof?.role || role;
-      if (prof?.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
-      if (prof?.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
-
-      ruwaDB.setSession({
-        id: data.user.id,
-        name: prof?.full_name || data.user.email,
-        role: uRole,
-        ...(prof || {})
-      });
-      location.href = uRole === "teacher" ? "teacher.html" : "student.html";
-      return;
-    } catch (err) {
-      return showMsg("err", "خطأ أثناء الاتصال: " + (err?.message || err));
+      return JSON.parse(localStorage.getItem("ruwa_" + key) || "[]");
+    } catch (_) {
+      return [];
     }
   }
 
-  const users = (typeof ruwaDB !== "undefined" && ruwaDB.get) ? ruwaDB.get("users") : [];
-  const u = users.find(
-    x => (x.phone === idv || x.email === idv) && x.password === pass && x.role === role
-  );
-  if (!u) return showMsg("err", "بيانات الدخول غير صحيحة (أو استخدم البريد الإلكتروني).");
-  if (u.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
-  if (u.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
+  function setStore(key, val) {
+    try {
+      localStorage.setItem("ruwa_" + key, JSON.stringify(val));
+    } catch (_) {}
+  }
 
-  ruwaDB.setSession(u);
-  location.href = role === "teacher" ? "teacher.html" : "student.html";
-}
+  window.ruwaDB = {
+    get: getStore,
+    set: setStore,
+    getSession() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch (_) {
+        return null;
+      }
+    },
+    setSession(user) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      } catch (_) {}
+    },
+    clearSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (_) {}
+    }
+  };
+
+  const cfg = window.RUWA_CONFIG || {};
+  const isJwtKey = typeof cfg.SUPABASE_ANON_KEY === "string" && cfg.SUPABASE_ANON_KEY.startsWith("eyJ");
+  if (window.supabase && cfg.SUPABASE_URL && isJwtKey) {
+    try {
+      window.ruwaClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    } catch (_) {
+      window.ruwaClient = null;
+    }
+  } else {
+    window.ruwaClient = null;
+  }
+})();
