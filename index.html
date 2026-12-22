@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رِواء التعليمية — بوابة الدخول</title>
+  <title>منصة رِواء التعليمية</title>
   <style>
     :root {
       --red: #b91c1c;
@@ -26,52 +26,7 @@
       min-height: 100%;
     }
 
-    /* شاشة اللوجو الافتتاحية */
-    #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.35s ease;
-    }
-    #splash.done {
-      opacity: 0;
-      pointer-events: none;
-      visibility: hidden;
-    }
-    .logo-wrap {
-      width: 104px;
-      height: 104px;
-      border-radius: 28px;
-      background: linear-gradient(135deg, #dc2626, #7f1d1d);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 18px 40px rgba(185, 28, 28, 0.25);
-      animation: pop 0.55s ease both;
-    }
-    .logo-wrap svg { width: 64px; height: 64px; }
-    .splash-name {
-      margin-top: 14px;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--red-dark);
-    }
-    .splash-hint {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    @keyframes pop {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    /* البوابة البيضاء */
+    /* البوابة البيضاء الفورية */
     #gate {
       min-height: 100vh;
       display: flex;
@@ -96,14 +51,15 @@
       user-select: none;
     }
     .head-brand .mini-logo {
-      width: 58px;
-      height: 58px;
+      width: 68px;
+      height: 68px;
       margin: 0 auto 8px;
-      border-radius: 16px;
+      border-radius: 18px;
       background: linear-gradient(135deg, #dc2626, #7f1d1d);
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.22);
     }
     .head-brand h1 { margin: 0; font-size: 21px; color: var(--red-dark); }
     .head-brand p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
@@ -260,28 +216,17 @@
 </head>
 <body>
 
-  <!-- 1. اللوجو الافتتاحي -->
-  <div id="splash" onclick="hideSplash()">
-    <div class="logo-wrap">
-      <svg viewBox="0 0 64 64" fill="none">
-        <path d="M16 48V20c0-3.5 2.8-6 6.2-6h16c7 0 11.8 4.2 11.8 10.5 0 5-3 8.8-8 10.2L48 48h-9.2l-8.4-11.2H24.4V48H16zm8.4-16.8h12.8c3 0 5-1.6 5-4.3s-2-4.3-5-4.3H24.4v8.6z" fill="#fff"/>
-        <circle cx="51" cy="15" r="4.5" fill="#fecaca"/>
-      </svg>
-    </div>
-    <div class="splash-name">رِواء التعليمية</div>
-    <div class="splash-hint">اضغط للمتابعة</div>
-  </div>
-
-  <!-- 2. البوابة البيضاء -->
+  <!-- البوابة البيضاء الفورية (اللوجو ظاهر مباشرة فوق التسجيل بدون أي انتظار) -->
   <section id="gate">
     <div class="card-auth">
-      <div class="head-brand" id="secretLogo" title="رِواء">
+      <div class="head-brand" id="secretLogo" title="منصة رِواء التعليمية">
         <div class="mini-logo">
-          <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
             <path d="M16 48V20c0-3.5 2.8-6 6.2-6h16c7 0 11.8 4.2 11.8 10.5 0 5-3 8.8-8 10.2L48 48h-9.2l-8.4-11.2H24.4V48H16zm8.4-16.8h12.8c3 0 5-1.6 5-4.3s-2-4.3-5-4.3H24.4v8.6z" fill="#fff"/>
+            <circle cx="51" cy="15" r="4.5" fill="#fecaca"/>
           </svg>
         </div>
-        <h1>رِواء التعليمية</h1>
+        <h1>منصة رِواء التعليمية</h1>
         <p>هل أنت طالب أم معلم؟ اختر حسابك</p>
       </div>
 
@@ -387,11 +332,11 @@
     </div>
   </section>
 
-  <!-- 3. مساحة العمل بعد الدخول -->
+  <!-- مساحة العمل بعد الدخول -->
   <section id="workspace">
     <div class="topbar">
       <div>
-        <strong style="color:var(--red-dark)">رِواء التعليمية</strong>
+        <strong style="color:var(--red-dark)">منصة رِواء التعليمية</strong>
         <div id="wsMeta" style="font-size:12px;color:var(--muted)"></div>
       </div>
       <button class="tab" onclick="logoutUser()">خروج</button>
@@ -413,15 +358,6 @@
   </div>
 
   <script>
-    function hideSplash() {
-      const s = document.getElementById('splash');
-      if (!s) return;
-      s.classList.add('done');
-      setTimeout(() => { s.style.display = 'none'; }, 380);
-    }
-    setTimeout(hideSplash, 1100);
-    window.addEventListener('load', () => setTimeout(hideSplash, 700));
-
     let role = 'student';
     let taps = 0;
     let me = null;
@@ -562,4 +498,25 @@
           <button class="btn btn-red" style="width:auto" onclick="sendReq('اشتراك قرآن كريم')">حجز وتفعيل</button></div>`;
       } else if (id === 'exams') {
         body.innerHTML = `<div class="panel"><span class="badge">اختيار من متعدد</span><h3>امتحان الدرس الأول</h3>
-          <button class="btn btn-line" onclick="alert('تصحيح فوري + شرح تفصيلي بعد التسليم')">
+          <button class="btn btn-line" onclick="alert('تصحيح فوري + شرح تفصيلي بعد التسليم')">ابدأ الامتحان</button></div>`;
+      } else if (id === 'pay') {
+        body.innerHTML = `<div class="panel"><div class="pay-box">
+          <strong>الكاش / الاتصال:</strong> 01039861228<br/>
+          <strong>إنستا باي:</strong> 01009585672<br/>
+          <strong>واتساب الاستفسارات:</strong> 01044163738
+        </div><label>إرفاق صورة التحويل</label><input type="file" accept="image/*" />
+        <button class="btn btn-red" onclick="sendReq('تأكيد تحويل مالي')">إرسال طلب التفعيل</button></div>`;
+      } else if (id === 'a_reqs') {
+        body.innerHTML = reqs.length ? reqs.map((r,i) => `
+          <div class="panel"><span class="badge">${r.status}</span> <strong>${r.student}</strong> — ${r.item}
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-red" style="width:auto;margin:0" onclick="updReq(${i},'مفعّل')">تفعيل</button>
+            <button class="btn btn-line" style="width:auto;margin:0" onclick="updReq(${i},'مرفوض')">رفض</button>
+          </div></div>`).join('') : '<div class="panel">لا توجد طلبات معلقة.</div>';
+      } else if (id === 'a_users') {
+        const users = store.get('users');
+        body.innerHTML = users.length ? users.map((u,i) => `
+          <div class="panel"><strong>${u.name}</strong> (${u.role}) — ${u.phone} <span class="badge">${u.status}</span>
+          <div style="margin-top:8px"><button class="btn btn-line" style="width:auto;margin:0" onclick="toggleUser(${i})">تفعيل / إيقاف</button></div></div>`).join('') : '<div class="panel">لا يوجد مستخدمون مسجلون.</div>';
+      } else if (id === 'a_prices') {
+        body.innerHTML = `<div class="panel"><label>سعر الفيديو الفردي</label><input type="number" value="50"/><label>سعر الكورس كاملاً</label><inpu
