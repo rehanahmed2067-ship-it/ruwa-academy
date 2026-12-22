@@ -1,432 +1,53 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة رِواء التعليمية وتعليم القرآن الكريم</title>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <style>
-    :root{
-      --red:#b91c1c;
-      --red2:#7f1d1d;
-      --soft:#fef2f2;
-      --line:#e2e8f0;
-      --ink:#0f172a;
-      --muted:#64748b;
-      --ok:#15803d;
+async function login(e) {
+  e.preventDefault();
+  showMsg("ok", "جاري تسجيل الدخول...");
+
+  const idv = lPhone.value.trim().toLowerCase();
+  const pass = lPass.value;
+
+  if (window.ruwaClient && idv.includes("@")) {
+    try {
+      const { data, error } = await window.ruwaClient.auth.signInWithPassword({
+        email: idv,
+        password: pass
+      });
+      if (error) return showMsg("err", "فشل الدخول: " + error.message);
+
+      let prof = null;
+      try {
+        const res = await window.ruwaClient
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .maybeSingle();
+        prof = res.data || null;
+      } catch (_) {}
+
+      const uRole = prof?.role || role;
+      if (prof?.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
+      if (prof?.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
+
+      ruwaDB.setSession({
+        id: data.user.id,
+        name: prof?.full_name || data.user.email,
+        role: uRole,
+        ...(prof || {})
+      });
+      location.href = uRole === "teacher" ? "teacher.html" : "student.html";
+      return;
+    } catch (err) {
+      return showMsg("err", "خطأ أثناء الاتصال: " + (err?.message || err));
     }
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;font-family:Tahoma,Arial,sans-serif;background:#fff;color:var(--ink);min-height:100%}
+  }
 
-    /* شاشة اللوجو الكاملة مع السحب للأعلى بعد ثانيتين */
-    #splash{
-      position:fixed;
-      inset:0;
-      z-index:9999;
-      background:radial-gradient(circle at top,#fff5f5 0%,#ffffff 62%);
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      padding:24px;
-      touch-action:none;
-      transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease;
-    }
-    #splash.lift{
-      transform:translateY(-100%);
-      opacity:0;
-      pointer-events:none;
-    }
-    .logo-box{
-      width:122px;height:122px;border-radius:30px;
-      background:linear-gradient(145deg,#dc2626,#7f1d1d);
-      display:flex;align-items:center;justify-content:center;
-      position:relative;
-      box-shadow:0 22px 44px rgba(185,28,28,.26);
-    }
-    .logo-box span{color:#fff;font-size:62px;font-weight:900;line-height:1}
-    .logo-box i{position:absolute;top:20px;right:20px;width:13px;height:13px;border-radius:50%;background:#fff}
-    .splash-title{margin:20px 0 6px;font-size:22px;font-weight:900;color:var(--red2);text-align:center}
-    .splash-sub{margin:0;font-size:14px;color:var(--muted);text-align:center}
+  const users = (typeof ruwaDB !== "undefined" && ruwaDB.get) ? ruwaDB.get("users") : [];
+  const u = users.find(
+    x => (x.phone === idv || x.email === idv) && x.password === pass && x.role === role
+  );
+  if (!u) return showMsg("err", "بيانات الدخول غير صحيحة (أو استخدم البريد الإلكتروني).");
+  if (u.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
+  if (u.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
 
-    /* السهم يظهر بعد ثانيتين بالظبط */
-    .swipe-cue{
-      position:absolute;
-      bottom:38px;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:6px;
-      opacity:0;
-      transform:translateY(12px);
-      pointer-events:none;
-      transition:opacity .45s ease,transform .45s ease;
-      cursor:pointer;
-    }
-    .swipe-cue.show{
-      opacity:1;
-      transform:translateY(0);
-      pointer-events:auto;
-    }
-    .arrow-up{
-      width:48px;height:48px;border-radius:50%;
-      background:var(--soft);border:1.5px solid #fecaca;
-      display:flex;align-items:center;justify-content:center;
-      color:var(--red);font-size:22px;font-weight:900;
-      animation:floatUp 1.25s infinite ease-in-out;
-    }
-    .swipe-cue small{color:var(--red2);font-size:12.5px;font-weight:700}
-    @keyframes floatUp{
-      0%,100%{transform:translateY(0)}
-      50%{transform:translateY(-8px)}
-    }
-
-    /* بوابة الدخول والتسجيل البيضاء */
-    .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px 12px;background:linear-gradient(180deg,#fff5f5 0%,#fff 32%)}
-    .card{width:100%;max-width:470px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:0 18px 45px rgba(15,23,42,.06)}
-    .brand{text-align:center;margin-bottom:14px;cursor:pointer;user-select:none}
-    .brand h1{margin:8px 0 2px;font-size:19px;color:var(--red2)}
-    .brand p{margin:0;font-size:12.5px;color:var(--muted)}
-    .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .role{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-family:inherit;cursor:pointer}
-    .role.active{border-color:var(--red);background:var(--soft)}
-    .modes{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:12px}
-    .modes button{border:0;background:0;padding:9px;border-radius:9px;font-family:inherit;font-weight:700;color:var(--muted);cursor:pointer}
-    .modes button.active{background:#fff;color:var(--red)}
-    label{display:block;font-size:12px;font-weight:700;margin:9px 0 4px}
-    input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-size:13.5px}
-    .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .btn{width:100%;border:0;border-radius:12px;padding:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
-    .btn-red{background:var(--red);color:#fff}
-    .btn-line{background:#fff;color:var(--red);border:1.5px solid var(--red);margin-top:8px}
-    .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:12.5px;display:none}
-    .msg.err{display:block;background:var(--soft);color:var(--red2)}
-    .msg.ok{display:block;background:#dcfce7;color:var(--ok)}
-    .hidden{display:none}
-    .foot{display:flex;justify-content:space-between;margin-top:14px;font-size:12px}
-    .foot a{color:var(--red);font-weight:700;text-decoration:none}
-    .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10000}
-    .modal.open{display:flex}
-    .modal-card{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:350px}
-  </style>
-</head>
-<body>
-  <!-- شاشة اللوجو: ثانيتين ثم يظهر سهم الرفع -->
-  <div id="splash">
-    <div class="logo-box"><i></i><span>R</span></div>
-    <div class="splash-title">منصة رِواء التعليمية</div>
-    <div class="splash-sub">وتعليم القرآن الكريم</div>
-
-    <div id="swipeCue" class="swipe-cue" onclick="liftSplash()">
-      <div class="arrow-up">↑</div>
-      <small>اسحب للأعلى للدخول</small>
-    </div>
-  </div>
-
-  <!-- بوابة الدخول والتسجيل -->
-  <section class="gate">
-    <div class="card">
-      <div class="brand" id="secretAdmin" title="اضغط 5 مرات لدخول الإدارة">
-        <div class="logo-box" style="width:64px;height:64px;border-radius:18px;margin:0 auto">
-          <i style="width:8px;height:8px;top:11px;right:11px"></i><span style="font-size:32px">R</span>
-        </div>
-        <h1>منصة رِواء التعليمية وتعليم القرآن الكريم</h1>
-        <p>هل أنت طالب أم معلم؟ اختر حسابك</p>
-      </div>
-
-      <div class="roles">
-        <button type="button" class="role active" data-role="student" onclick="setRole('student')"><strong>طالب</strong><div style="font-size:11px;color:#64748b">دخول أو إنشاء حساب</div></button>
-        <button type="button" class="role" data-role="teacher" onclick="setRole('teacher')"><strong>معلم</strong><div style="font-size:11px;color:#64748b">تسجيل ودخول المعلم</div></button>
-      </div>
-
-      <div class="modes">
-        <button type="button" id="mLogin" class="active" onclick="setMode('login')">تسجيل الدخول</button>
-        <button type="button" id="mSignup" onclick="setMode('signup')">إنشاء حساب جديد</button>
-      </div>
-
-      <form id="loginForm" onsubmit="login(event)">
-        <label id="lIdLabel">البريد الإلكتروني أو رقم الهاتف</label>
-        <input id="lPhone" type="text" required placeholder="example@mail.com أو 010xxxxxxxx" />
-        <label>كلمة السر</label>
-        <input id="lPass" type="password" required placeholder="••••••••" />
-        <button class="btn btn-red" type="submit">دخول</button>
-      </form>
-
-      <form id="signupForm" class="hidden" onsubmit="signup(event)">
-        <label>الاسم الكامل</label>
-        <input id="sName" type="text" required placeholder="الاسم الثلاثي / الكامل" />
-
-        <div class="g2">
-          <div>
-            <label>البريد الإلكتروني</label>
-            <input id="sEmail" type="email" required placeholder="name@mail.com" />
-          </div>
-          <div>
-            <label id="sPhoneLabel">رقم هاتف الطالب (إجباري)</label>
-            <input id="sPhone" type="tel" required placeholder="010xxxxxxxx" />
-          </div>
-        </div>
-
-        <div id="studentFields">
-          <div class="g2">
-            <div>
-              <label>رقم هاتف ولي الأمر</label>
-              <input id="sParent" type="tel" required placeholder="010xxxxxxxx" />
-            </div>
-            <div>
-              <label>السن</label>
-              <input id="sAge" type="number" min="5" max="25" required placeholder="مثال: 15" />
-            </div>
-          </div>
-
-          <div class="g2">
-            <div>
-              <label>النوع</label>
-              <select id="sGender">
-                <option value="male">ولد</option>
-                <option value="female">بنت</option>
-              </select>
-            </div>
-            <div>
-              <label>نوع التعليم</label>
-              <select id="sTrack">
-                <option value="general">تربية وتعليم (عام)</option>
-                <option value="azhar">أزهري</option>
-              </select>
-            </div>
-          </div>
-
-          <label>الصف الدراسي (من أولى ابتدائي لثالثة ثانوي)</label>
-          <select id="sGrade"></select>
-        </div>
-
-        <div id="teacherFields" class="hidden">
-          <label>المادة الدراسية / القرآن الكريم</label>
-          <input id="tSubject" type="text" placeholder="مثال: القرآن الكريم / اللغة العربية" />
-          <label>المسارات والصفوف</label>
-          <input id="tTracks" type="text" placeholder="مثال: أزهري وتربية وتعليم - ابتدائي وثانوي" />
-        </div>
-
-        <div class="g2">
-          <div><label>كلمة السر</label><input id="p1" type="password" required minlength="6" /></div>
-          <div><label>تأكيد كلمة السر</label><input id="p2" type="password" required minlength="6" /></div>
-        </div>
-        <button class="btn btn-red" type="submit">إنشاء الحساب</button>
-      </form>
-
-      <div id="msg" class="msg"></div>
-      <div class="foot">
-        <a href="student.html">معاينة الطالب</a>
-        <a href="https://wa.me/201044163738" target="_blank">واتساب: 01044163738</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- نافذة الأدمن السرية -->
-  <div id="adminModal" class="modal">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px;color:#7f1d1d">دخول الإدارة / الإشراف</h3>
-      <input id="adminCode" type="password" placeholder="رمز الدخول (التجريبي: ruwa-admin)" />
-      <button class="btn btn-red" onclick="goAdmin()">دخول لوحة التحكم</button>
-      <button class="btn btn-line" onclick="adminModal.classList.remove('open')">إلغاء</button>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script>
-    const splashEl = document.getElementById("splash");
-    const cueEl = document.getElementById("swipeCue");
-    const adminModal = document.getElementById("adminModal");
-    const sPhoneLabel = document.getElementById("sPhoneLabel");
-    let cueReady = false, lifted = false, startY = 0;
-
-    setTimeout(() => {
-      cueReady = true;
-      cueEl.classList.add("show");
-    }, 2000);
-
-    function liftSplash() {
-      if (lifted) return;
-      lifted = true;
-      splashEl.classList.add("lift");
-      setTimeout(() => { splashEl.style.display = "none"; }, 560);
-    }
-
-    splashEl.addEventListener("touchstart", e => { startY = e.touches[0].clientY; }, { passive: true });
-    splashEl.addEventListener("touchend", e => {
-      if (!cueReady) return;
-      const dy = startY - e.changedTouches[0].clientY;
-      if (dy > 45) liftSplash();
-    }, { passive: true });
-
-    const gSel = document.getElementById("sGrade");
-    (window.RUWA_CONFIG?.GRADES || [
-      "الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي",
-      "الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي",
-      "الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي",
-      "الأول الثانوي","الثاني الثانوي","الثالث الثانوي"
-    ]).forEach(g => {
-      const o = document.createElement("option");
-      o.textContent = g; gSel.appendChild(o);
-    });
-
-    let role = "student", taps = 0;
-    secretAdmin.addEventListener("click", () => { if (++taps >= 5) { taps = 0; adminModal.classList.add("open"); } });
-
-    function setRole(r) {
-      role = r;
-      document.querySelectorAll(".role").forEach(b => b.classList.toggle("active", b.dataset.role === r));
-      studentFields.classList.toggle("hidden", r !== "student");
-      teacherFields.classList.toggle("hidden", r !== "teacher");
-      sPhoneLabel.textContent = r === "student" ? "رقم هاتف الطالب (إجباري)" : "رقم هاتف المعلم (إجباري)";
-    }
-    function setMode(m) {
-      mLogin.classList.toggle("active", m === "login");
-      mSignup.classList.toggle("active", m === "signup");
-      loginForm.classList.toggle("hidden", m !== "login");
-      signupForm.classList.toggle("hidden", m !== "signup");
-      msg.className = "msg";
-    }
-    function showMsg(type, txt) { msg.className = "msg " + type; msg.textContent = txt; }
-
-    async function signup(e) {
-      e.preventDefault();
-      showMsg("ok", "جاري إنشاء الحساب...");
-
-      if (p1.value !== p2.value) return showMsg("err", "كلمتا السر غير متطابقتين.");
-
-      const phone = sPhone.value.trim();
-      const email = sEmail.value.trim().toLowerCase();
-      const fullName = sName.value.trim();
-
-      const profilePayload = {
-        role,
-        full_name: fullName,
-        email,
-        phone,
-        parent_phone: role === "student" ? sParent.value.trim() : null,
-        age: role === "student" ? Number(sAge.value) : null,
-        gender: role === "student" ? sGender.value : null,
-        education_type: role === "student" ? sTrack.value : "both",
-        grade_level: role === "student" ? sGrade.value : null,
-        subject: role === "teacher" ? tSubject.value.trim() : null,
-        tracks_covered: role === "teacher" ? tTracks.value.trim() : null,
-        status: role === "teacher" ? "pending" : "active"
-      };
-
-      if (window.ruwaClient) {
-        try {
-          const { data: authData, error: authErr } = await window.ruwaClient.auth.signUp({
-            email,
-            password: p1.value,
-            options: { data: { full_name: fullName, role } }
-          });
-
-          if (authErr) {
-            return showMsg("err", "تعذر التسجيل: " + authErr.message);
-          }
-
-          if (authData?.user?.id) {
-            const { error: profErr } = await window.ruwaClient
-              .from("profiles")
-              .upsert({ id: authData.user.id, ...profilePayload }, { onConflict: "id" });
-
-            if (profErr) {
-              console.warn("profiles upsert:", profErr.message);
-            }
-          }
-
-          if (role === "teacher") {
-            showMsg("ok", "تم إرسال طلب المعلم وحالته: قيد المراجعة من الأدمن.");
-            return setMode("login");
-          }
-
-          if (!authData?.session) {
-            showMsg("ok", "تم إنشاء الحساب! راجع بريدك للتأكيد أو سجل الدخول مباشرة.");
-            return setMode("login");
-          }
-
-          ruwaDB.setSession({ id: authData.user.id, name: fullName, ...profilePayload });
-          location.href = "student.html";
-          return;
-        } catch (err) {
-          console.error(err);
-          return showMsg("err", "حدث خطأ في الاتصال بقاعدة البيانات.");
-        }
-      }
-
-      const users = ruwaDB.get("users");
-      if (users.some(u => u.phone === phone || u.email === email)) {
-        return showMsg("err", "البريد أو الرقم مسجل بالفعل.");
-      }
-      const u = { id: "u_" + Date.now(), name: fullName, password: p1.value, ...profilePayload };
-      users.push(u);
-      ruwaDB.set("users", users);
-
-      if (role === "teacher") {
-        showMsg("ok", "تم إرسال طلب المعلم وحالته: قيد المراجعة من الأدمن.");
-        return setMode("login");
-      }
-      ruwaDB.setSession(u);
-      location.href = "student.html";
-    }
-
-    async function login(e) {
-      e.preventDefault();
-      showMsg("ok", "جاري تسجيل الدخول...");
-
-      const idv = lPhone.value.trim().toLowerCase();
-      const pass = lPass.value;
-
-      if (window.ruwaClient && idv.includes("@")) {
-        try {
-          const { data, error } = await window.ruwaClient.auth.signInWithPassword({
-            email: idv,
-            password: pass
-          });
-          if (error) return showMsg("err", "بيانات الدخول غير صحيحة: " + error.message);
-
-          const { data: prof } = await window.ruwaClient
-            .from("profiles")
-            .select("*")
-            .eq("id", data.user.id)
-            .single();
-
-          const uRole = prof?.role || role;
-          if (prof?.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
-          if (prof?.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
-
-          ruwaDB.setSession({
-            id: data.user.id,
-            name: prof?.full_name || data.user.email,
-            role: uRole,
-            ...prof
-          });
-          location.href = uRole === "teacher" ? "teacher.html" : "student.html";
-          return;
-        } catch (err) {
-          console.error(err);
-          return showMsg("err", "حدث خطأ أثناء تسجيل الدخول.");
-        }
-      }
-
-      const u = ruwaDB.get("users").find(
-        x => (x.phone === idv || x.email === idv) && x.password === pass && x.role === role
-      );
-      if (!u) return showMsg("err", "بيانات الدخول غير صحيحة.");
-      if (u.status === "pending") return showMsg("err", "حساب المعلم قيد المراجعة من الأدمن.");
-      if (u.status === "suspended") return showMsg("err", "الحساب موقوف مؤقتاً.");
-
-      ruwaDB.setSession(u);
-      location.href = role === "teacher" ? "teacher.html" : "student.html";
-    }
-
-    function goAdmin() {
-      if (adminCode.value !== "ruwa-admin") return alert("رمز غير صحيح");
-      ruwaDB.setSession({ id: "admin_1", role: "admin", name: "إدارة منصة رِواء", status: "active" });
-      location.href = "admin.html";
-    }
-  </script>
-</body>
-</html>
+  ruwaDB.setSession(u);
+  location.href = role === "teacher" ? "teacher.html" : "student.html";
+}
