@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة رِواء التعليمية</title>
+  <title>منصة رِواء التعليمية وتعليم القرآن الكريم</title>
   <style>
     :root {
       --red: #b91c1c;
@@ -33,16 +33,16 @@
       align-items: center;
       justify-content: center;
       padding: 20px 14px;
-      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 36%);
+      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 34%);
     }
     .card-auth {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: #fff;
       border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+      border-radius: 24px;
+      padding: 24px 18px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.06);
     }
     .head-brand {
       text-align: center;
@@ -51,18 +51,28 @@
       user-select: none;
     }
     .head-brand .mini-logo {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 8px;
-      border-radius: 18px;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 10px;
+      border-radius: 20px;
       background: linear-gradient(135deg, #dc2626, #7f1d1d);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.22);
+      box-shadow: 0 14px 28px rgba(185, 28, 28, 0.24);
     }
-    .head-brand h1 { margin: 0; font-size: 21px; color: var(--red-dark); }
-    .head-brand p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    .head-brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--red-dark);
+      font-weight: 800;
+    }
+    .head-brand p {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
 
     .roles {
       display: grid;
@@ -216,18 +226,18 @@
 </head>
 <body>
 
-  <!-- البوابة البيضاء الفورية (اللوجو ظاهر مباشرة فوق التسجيل بدون أي انتظار) -->
+  <!-- البوابة البيضاء الفورية -->
   <section id="gate">
     <div class="card-auth">
-      <div class="head-brand" id="secretLogo" title="منصة رِواء التعليمية">
+      <div class="head-brand" id="secretLogo" title="منصة رِواء التعليمية وتعليم القرآن الكريم">
         <div class="mini-logo">
-          <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
             <path d="M16 48V20c0-3.5 2.8-6 6.2-6h16c7 0 11.8 4.2 11.8 10.5 0 5-3 8.8-8 10.2L48 48h-9.2l-8.4-11.2H24.4V48H16zm8.4-16.8h12.8c3 0 5-1.6 5-4.3s-2-4.3-5-4.3H24.4v8.6z" fill="#fff"/>
             <circle cx="51" cy="15" r="4.5" fill="#fecaca"/>
           </svg>
         </div>
-        <h1>منصة رِواء التعليمية</h1>
-        <p>هل أنت طالب أم معلم؟ اختر حسابك</p>
+        <h1>منصة رِواء التعليمية وتعليم القرآن الكريم</h1>
+        <p>هل أنت طالب أم معلم؟ اختر حسابك للبدء</p>
       </div>
 
       <div class="roles">
@@ -304,7 +314,7 @@
 
         <div id="teacherBox" class="hidden">
           <label>المادة الدراسية</label>
-          <input id="tSubject" type="text" placeholder="مثال: اللغة العربية / الفقه" />
+          <input id="tSubject" type="text" placeholder="مثال: القرآن الكريم / اللغة العربية / الفقه" />
           <label>الصفوف / المسار</label>
           <input id="tTrack" type="text" placeholder="مثال: الثانوي - عام وأزهر" />
         </div>
@@ -336,7 +346,7 @@
   <section id="workspace">
     <div class="topbar">
       <div>
-        <strong style="color:var(--red-dark)">منصة رِواء التعليمية</strong>
+        <strong style="color:var(--red-dark)">منصة رِواء التعليمية وتعليم القرآن الكريم</strong>
         <div id="wsMeta" style="font-size:12px;color:var(--muted)"></div>
       </div>
       <button class="tab" onclick="logoutUser()">خروج</button>
@@ -469,7 +479,7 @@
         : me.name;
 
       const tabs = me.role === 'student'
-        ? [['courses','الكورسات'],['quran','القرآن الكريم'],['exams','الامتحانات'],['pay','الدفع والتفعيل']]
+        ? [['quran','القرآن الكريم'],['courses','الكورسات'],['exams','الامتحانات'],['pay','الدفع والتفعيل']]
         : me.role === 'teacher'
         ? [['t_exam','إنشاء امتحان'],['t_list','طلابي']]
         : me.role === 'admin'
@@ -487,15 +497,15 @@
       const body = document.getElementById('wsBody');
       const reqs = store.get('reqs');
 
-      if (id === 'courses') {
+      if (id === 'quran') {
+        body.innerHTML = `<div class="panel"><span class="badge ok">متاح الآن</span><h3>الشيخ أحمد — تحفيظ ومراجعة القرآن الكريم</h3><p style="color:var(--muted)">حلقة واحدة • اشتراك شهري • اشتراك ترم كامل</p>
+          <button class="btn btn-red" style="width:auto" onclick="sendReq('اشتراك قرآن كريم')">حجز وتفعيل</button></div>`;
+      } else if (id === 'courses') {
         body.innerHTML = `
           <div class="panel"><span class="badge ok">مجاني</span><h3>الدرس الأول: مقدمة وتأسيس</h3><p style="color:var(--muted)">مفتوح للمعاينة</p></div>
           <div class="panel"><span class="badge">سعر فردي: 50 ج.م</span><h3>الدرس الثالث</h3><p style="color:var(--muted)">أو الكورس كاملاً: 250 ج.م</p>
             <button class="btn btn-red" style="width:auto" onclick="sendReq('الدرس الثالث (50 ج.م)')">طلب فتح هذا الفيديو</button>
           </div>`;
-      } else if (id === 'quran') {
-        body.innerHTML = `<div class="panel"><span class="badge ok">متاح الآن</span><h3>الشيخ أحمد</h3><p style="color:var(--muted)">حلقة واحدة • شهري • ترم كامل</p>
-          <button class="btn btn-red" style="width:auto" onclick="sendReq('اشتراك قرآن كريم')">حجز وتفعيل</button></div>`;
       } else if (id === 'exams') {
         body.innerHTML = `<div class="panel"><span class="badge">اختيار من متعدد</span><h3>امتحان الدرس الأول</h3>
           <button class="btn btn-line" onclick="alert('تصحيح فوري + شرح تفصيلي بعد التسليم')">ابدأ الامتحان</button></div>`;
@@ -517,6 +527,4 @@
         const users = store.get('users');
         body.innerHTML = users.length ? users.map((u,i) => `
           <div class="panel"><strong>${u.name}</strong> (${u.role}) — ${u.phone} <span class="badge">${u.status}</span>
-          <div style="margin-top:8px"><button class="btn btn-line" style="width:auto;margin:0" onclick="toggleUser(${i})">تفعيل / إيقاف</button></div></div>`).join('') : '<div class="panel">لا يوجد مستخدمون مسجلون.</div>';
-      } else if (id === 'a_prices') {
-        body.innerHTML = `<div class="panel"><label>سعر الفيديو الفردي</label><input type="number" value="50"/><label>سعر الكورس كاملاً</label><inpu
+          <div style="margin-top:8px"><button class="btn btn-line" style="width:auto;margin:0" onclick="toggleUser(${i})">تفعيل / إيقاف</button></div></div>`).join('') : '<div class="panel">لا يوجد مستخدمون مسجلون.
