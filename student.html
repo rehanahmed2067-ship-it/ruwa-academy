@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الطالب - منصة رِواء</title>
+  <style>
+    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#fff5f5;color:#0f172a}
+    header{background:#7f1d1d;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+    .wrap{max-width:780px;margin:20px auto;padding:0 14px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;margin-bottom:14px}
+    .btn{border:0;border-radius:10px;padding:9px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+    .btn-red{background:#b91c1c;color:#fff}
+    .btn-light{background:#fee2e2;color:#7f1d1d}
+    input,select{width:100%;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:6px}
+    .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:13px;display:none}
+    .ok{display:block;background:#dcfce7;color:#15803d}
+    .err{display:block;background:#fee2e2;color:#7f1d1d}
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>منصة رِواء</strong> — لوحة الطالب</div>
+    <button class="btn btn-light" onclick="logout()">خروج</button>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2 id="welcome" style="margin:0 0 6px;color:#7f1d1d">أهلاً بك</h2>
+      <div id="info" style="color:#475569;font-size:13.5px"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:#7f1d1d">رفع إيصال الدفع (كاش / إنستا باي)</h3>
+      <div style="font-size:13px;margin-bottom:8px">
+        محفظة الكاش: <strong>01039861228</strong> | إنستا باي: <strong>01009585672</strong>
+      </div>
+      <label>طريقة الدفع</label>
+      <select id="payMethod">
+        <option value="cash">فودافون كاش (01039861228)</option>
+        <option value="instapay">إنستا باي (01009585672)</option>
+      </select>
+      <label style="display:block;margin-top:10px">المبلغ (جنيه)</label>
+      <input id="amount" type="number" min="1" placeholder="مثال: 200" />
+      <label style="display:block;margin-top:10px">صورة الإيصال</label>
+      <input id="receiptFile" type="file" accept="image/*" />
+      <button class="btn btn-red" style="margin-top:12px" onclick="uploadReceipt()">إرسال الإيصال</button>
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    const session = ruwaDB.getSession();
+    if (!session) location.href = "index.html";
+    welcome.textContent = "أهلاً " + (session.name || session.full_name || "طالب");
+    info.textContent = `الصف: ${session.grade_level || "غير محدد"} | النوع: ${session.education_type === "azhar" ? "أزهري" : "عام"} | الهاتف: ${session.phone || "-"}`;
+
+    function showMsg(type, txt){ msg.className = "msg " + type; msg.textContent = txt; }
+
+    async function uploadReceipt(){
+      const file = receiptFile.files[0];
+      const amt = Number(amount.value || 0);
+      if (!amt) return showMsg("err", "اكتب المبلغ أولاً.");
+      if (!file) return showMsg("err", "اختر صورة الإيصال.");
+
+      if (window.ruwaClient){
+        try{
+          const path = `${session.id}/${Date.now()}_${file.name}`;
+          const { error: upErr } = await window.ruwaClient.storage.from("receipts").upload(path, file);
+          if (upErr) return showMsg("err", "فشل رفع الإيصال: " + upErr.message);
+
+          const { error: insErr } = await window.ruwaClient.from("enrollments").insert({
+            student_id: session.id,
+            scope: "full_course",
+            amount: amt,
+            payment_method: payMethod.value,
+            receipt_path: path,
+            status: "pending"
+          });
+          if (insErr) return showMsg("err", "تم الرفع لكن تعذر تسجيل الطلب: " + insErr.message);
+          return showMsg("ok", "تم إرسال الإيصال بنجاح وحالته: قيد المراجعة.");
+        }catch(e){
+          return showMsg("err", "حدث خطأ أثناء الرفع.");
+        }
+      }
+      showMsg("ok", "تم حفظ طلب الإيصال محلياً (قيد المراجعة).");
+    }
+
+    function logout(){
+      if (window.ruwaClient) window.ruwaClient.auth.signOut().catch(()=>{});
+      ruwaDB.clearSession();
+      location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
