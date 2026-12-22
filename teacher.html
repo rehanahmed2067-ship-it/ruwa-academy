@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المعلم - منصة رِواء</title>
+  <style>
+    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#fff5f5;color:#0f172a}
+    header{background:#7f1d1d;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+    .wrap{max-width:780px;margin:20px auto;padding:0 14px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px}
+    .btn{border:0;border-radius:10px;padding:9px 14px;font-family:inherit;font-weight:700;cursor:pointer;background:#fee2e2;color:#7f1d1d}
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>منصة رِواء</strong> — لوحة المعلم</div>
+    <button class="btn" onclick="logout()">خروج</button>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2 id="tName" style="margin:0 0 8px;color:#7f1d1d">مرحباً أستاذ</h2>
+      <div id="tMeta" style="color:#475569;font-size:14px"></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    const s = ruwaDB.getSession();
+    if (!s) location.href = "index.html";
+    tName.textContent = "مرحباً " + (s.name || s.full_name || "معلم");
+    tMeta.textContent = `التخصص: ${s.subject || "القرآن الكريم"} | المسارات: ${s.tracks_covered || "أزهري وعام"} | الحالة: ${s.status || "active"}`;
+    function logout(){ ruwaDB.clearSession(); location.href = "index.html"; }
+  </script>
+</body>
+</html>
