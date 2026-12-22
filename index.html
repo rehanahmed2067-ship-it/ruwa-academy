@@ -26,7 +26,64 @@
       min-height: 100%;
     }
 
-    /* البوابة البيضاء الفورية */
+    /* شاشة اللوجو الافتتاحية (مطابقة للفيديو) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-box {
+      width: 124px;
+      height: 124px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(185, 28, 28, 0.22);
+      position: relative;
+    }
+    .splash-r {
+      color: #ffffff;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1;
+      font-family: Arial, sans-serif;
+      transform: translateX(-4px);
+    }
+    .splash-dot {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    .splash-title {
+      margin-top: 18px;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--red);
+    }
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #991b1b;
+    }
+
+    /* البوابة البيضاء */
     #gate {
       min-height: 100vh;
       display: flex;
@@ -37,182 +94,98 @@
     }
     .card-auth {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 24px;
-      padding: 24px 18px;
+      padding: 22px 18px;
       box-shadow: 0 18px 44px rgba(15, 23, 42, 0.06);
     }
     .head-brand {
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       cursor: pointer;
       user-select: none;
     }
-    .head-brand .mini-logo {
-      width: 72px;
-      height: 72px;
+    .mini-box {
+      width: 68px;
+      height: 68px;
       margin: 0 auto 10px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #dc2626, #7f1d1d);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #dc2626, #991b1b);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 14px 28px rgba(185, 28, 28, 0.24);
+      position: relative;
     }
-    .head-brand h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.4;
-      color: var(--red-dark);
-      font-weight: 800;
-    }
-    .head-brand p {
-      margin: 5px 0 0;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
+    .mini-r { color: #fff; font-size: 36px; font-weight: 900; font-family: Arial, sans-serif; }
+    .mini-dot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+    .head-brand h1 { margin: 0; font-size: 19px; color: var(--red-dark); font-weight: 900; }
+    .head-brand p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
 
-    .roles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .role-btn {
-      border: 1.5px solid var(--line);
-      background: #fff;
-      border-radius: 14px;
-      padding: 12px 10px;
-      font-family: inherit;
-      cursor: pointer;
-      text-align: center;
+      border: 1.5px solid var(--line); background: #fff; border-radius: 14px;
+      padding: 12px 10px; font-family: inherit; cursor: pointer; text-align: center;
     }
-    .role-btn.active {
-      border-color: var(--red);
-      background: var(--red-soft);
-    }
+    .role-btn.active { border-color: var(--red); background: var(--red-soft); }
     .role-btn strong { display: block; font-size: 14.5px; }
     .role-btn span { font-size: 11.5px; color: var(--muted); }
 
     .modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9;
+      padding: 4px; border-radius: 12px; margin-bottom: 14px;
     }
     .modes button {
-      border: none;
-      background: transparent;
-      padding: 9px;
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
+      border: none; background: transparent; padding: 9px; border-radius: 9px;
+      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .modes button.active {
-      background: #fff;
-      color: var(--red);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    }
+    .modes button.active { background: #fff; color: var(--red); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
 
-    label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin: 10px 0 4px;
-    }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--line);
-      border-radius: 11px;
-      font-family: inherit;
-      font-size: 14px;
-      background: #fff;
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--line);
+      border-radius: 11px; font-family: inherit; font-size: 14px; background: #fff;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--red);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red); }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
+      width: 100%; border: none; border-radius: 12px; padding: 12px 14px;
+      font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
     }
     .btn-red { background: var(--red); color: #fff; }
     .btn-red:hover { background: var(--red-dark); }
     .btn-line { background: #fff; color: var(--red); border: 1.5px solid var(--red); margin-top: 8px; }
     .btn-wa { background: #16a34a; color: #fff; text-decoration: none; display: block; text-align: center; }
 
-    .alert {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      display: none;
-    }
+    .alert { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; display: none; }
     .alert.err { display: block; background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-line); }
     .alert.ok { display: block; background: #dcfce7; color: var(--ok); }
 
-    .foot-links {
-      margin-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-    }
+    .foot-links { margin-top: 14px; display: flex; justify-content: space-between; font-size: 12.5px; }
     .foot-links a, .foot-links button {
-      background: none;
-      border: none;
-      color: var(--red);
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      padding: 0;
+      background: none; border: none; color: var(--red); font-family: inherit;
+      font-weight: 700; cursor: pointer; text-decoration: none; padding: 0;
     }
 
     /* مساحة العمل بعد الدخول */
     #workspace { display: none; min-height: 100vh; background: #f8fafc; }
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: #fff; border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 800px; margin: 0 auto; padding: 14px; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
     .tab {
-      border: 1px solid var(--line); background: #fff; padding: 8px 13px;
-      border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; padding: 8px 13px; border-radius: 999px;
+      font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
     .tab.active { background: var(--red); color: #fff; border-color: var(--red); }
-    .panel {
-      background: #fff; border: 1px solid var(--line); border-radius: 16px;
-      padding: 16px; margin-bottom: 12px;
-    }
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; background: var(--red-soft); color: var(--red);
-    }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--red-soft); color: var(--red); }
     .badge.ok { background: #dcfce7; color: var(--ok); }
-    .pay-box {
-      background: var(--red-soft); border: 1px solid var(--red-line);
-      border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 2;
-    }
+    .pay-box { background: var(--red-soft); border: 1px solid var(--red-line); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 2; }
     .hidden { display: none; }
 
     /* نافذة الأدمن السرية */
@@ -226,15 +199,23 @@
 </head>
 <body>
 
-  <!-- البوابة البيضاء الفورية -->
+  <!-- 1. شاشة اللوجو الافتتاحية -->
+  <div id="splash" onclick="closeSplash()">
+    <div class="splash-box">
+      <div class="splash-dot"></div>
+      <div class="splash-r">R</div>
+    </div>
+    <div class="splash-title">رواء التعليمية</div>
+    <div class="splash-sub">منصة التعليم والقرآن الكريم</div>
+  </div>
+
+  <!-- 2. البوابة البيضاء (طالب / معلم / دخول وتسجيل) -->
   <section id="gate">
     <div class="card-auth">
-      <div class="head-brand" id="secretLogo" title="منصة رِواء التعليمية وتعليم القرآن الكريم">
-        <div class="mini-logo">
-          <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
-            <path d="M16 48V20c0-3.5 2.8-6 6.2-6h16c7 0 11.8 4.2 11.8 10.5 0 5-3 8.8-8 10.2L48 48h-9.2l-8.4-11.2H24.4V48H16zm8.4-16.8h12.8c3 0 5-1.6 5-4.3s-2-4.3-5-4.3H24.4v8.6z" fill="#fff"/>
-            <circle cx="51" cy="15" r="4.5" fill="#fecaca"/>
-          </svg>
+      <div class="head-brand" id="secretLogo" title="اضغط 5 مرات لدخول الأدمن">
+        <div class="mini-box">
+          <div class="mini-dot"></div>
+          <div class="mini-r">R</div>
         </div>
         <h1>منصة رِواء التعليمية وتعليم القرآن الكريم</h1>
         <p>هل أنت طالب أم معلم؟ اختر حسابك للبدء</p>
@@ -247,7 +228,7 @@
         </button>
         <button type="button" class="role-btn" data-role="teacher" onclick="setRole('teacher')">
           <strong>معلم</strong>
-          <span>صفحة المادة والامتحانات</span>
+          <span>تسجيل ودخول المعلم</span>
         </button>
       </div>
 
@@ -256,6 +237,7 @@
         <button type="button" id="btnModeSignup" onclick="setMode('signup')">إنشاء حساب جديد</button>
       </div>
 
+      <!-- نموذج تسجيل الدخول -->
       <form id="loginForm" onsubmit="loginUser(event)">
         <label id="lblLoginPhone">رقم هاتف الطالب</label>
         <input id="loginPhone" type="tel" required placeholder="010xxxxxxxx" />
@@ -264,6 +246,7 @@
         <button class="btn btn-red" type="submit">دخول</button>
       </form>
 
+      <!-- نموذج إنشاء حساب جديد (طالب + معلم) -->
       <form id="signupForm" class="hidden" onsubmit="signupUser(event)">
         <label>الاسم الكامل</label>
         <input id="sName" type="text" required placeholder="الاسم الكامل" />
@@ -342,7 +325,7 @@
     </div>
   </section>
 
-  <!-- مساحة العمل بعد الدخول -->
+  <!-- 3. مساحة العمل بعد الدخول -->
   <section id="workspace">
     <div class="topbar">
       <div>
@@ -357,7 +340,7 @@
     </div>
   </section>
 
-  <!-- دخول الأدمن السري (5 ضغطات على الشعار) -->
+  <!-- دخول الأدمن السري -->
   <div id="adminModal">
     <div class="modal-card">
       <h3 style="margin:0 0 8px;color:var(--red-dark)">دخول الأدمن السري</h3>
@@ -368,6 +351,18 @@
   </div>
 
   <script>
+    let splashClosed = false;
+    function closeSplash() {
+      if (splashClosed) return;
+      splashClosed = true;
+      const s = document.getElementById('splash');
+      if (!s) return;
+      s.classList.add('hide');
+      setTimeout(() => { s.style.display = 'none'; }, 360);
+    }
+    setTimeout(closeSplash, 1400);
+    window.addEventListener('load', () => setTimeout(closeSplash, 1000));
+
     let role = 'student';
     let taps = 0;
     let me = null;
@@ -510,21 +505,4 @@
         body.innerHTML = `<div class="panel"><span class="badge">اختيار من متعدد</span><h3>امتحان الدرس الأول</h3>
           <button class="btn btn-line" onclick="alert('تصحيح فوري + شرح تفصيلي بعد التسليم')">ابدأ الامتحان</button></div>`;
       } else if (id === 'pay') {
-        body.innerHTML = `<div class="panel"><div class="pay-box">
-          <strong>الكاش / الاتصال:</strong> 01039861228<br/>
-          <strong>إنستا باي:</strong> 01009585672<br/>
-          <strong>واتساب الاستفسارات:</strong> 01044163738
-        </div><label>إرفاق صورة التحويل</label><input type="file" accept="image/*" />
-        <button class="btn btn-red" onclick="sendReq('تأكيد تحويل مالي')">إرسال طلب التفعيل</button></div>`;
-      } else if (id === 'a_reqs') {
-        body.innerHTML = reqs.length ? reqs.map((r,i) => `
-          <div class="panel"><span class="badge">${r.status}</span> <strong>${r.student}</strong> — ${r.item}
-          <div style="display:flex;gap:8px;margin-top:10px">
-            <button class="btn btn-red" style="width:auto;margin:0" onclick="updReq(${i},'مفعّل')">تفعيل</button>
-            <button class="btn btn-line" style="width:auto;margin:0" onclick="updReq(${i},'مرفوض')">رفض</button>
-          </div></div>`).join('') : '<div class="panel">لا توجد طلبات معلقة.</div>';
-      } else if (id === 'a_users') {
-        const users = store.get('users');
-        body.innerHTML = users.length ? users.map((u,i) => `
-          <div class="panel"><strong>${u.name}</strong> (${u.role}) — ${u.phone} <span class="badge">${u.status}</span>
-          <div style="margin-top:8px"><button class="btn btn-line" style="width:auto;margin:0" onclick="toggleUser(${i})">تفعيل / إيقاف</button></div></div>`).join('') : '<div class="panel">لا يوجد مستخدمون مسجلون.
+        body.innerHTML =
